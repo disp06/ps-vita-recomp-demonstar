@@ -8,6 +8,8 @@ LIBS=-Lvita/lib -lSceDisplay_stub -lSceCtrl_stub -lSceAudio_stub -lScePower_stub
 TITLE_ID=DMST00001
 OUT=vbuild
 
+GAME_FILES = ds1/Game.glb ds1/Game2.glb ds1/ds.exe sm1/GAME2.glb sm1/Game.glb sm1/Game3.glb sm1/demon1.ifr sm1/ds.exe sm1/game1.glb sm1/player1.bmp sm1/player2.bmp
+
 all: $(OUT)/DemonStar.vpk
 
 $(OUT)/%_code.a: gen/%_tables.c
@@ -22,15 +24,17 @@ $(OUT)/eboot.bin: $(OUT)/demonstar.elf
 	$(VITASDK)/bin/vita-elf-create $< $(OUT)/demonstar.velf
 	$(VITASDK)/bin/vita-make-fself -c -s $(OUT)/demonstar.velf $@
 
-$(OUT)/param.sfo:
-	$(VITASDK)/bin/vita-mksfoex -s TITLE_ID=$(TITLE_ID) -s APP_VER=01.04 -d ATTRIBUTE2=12 "DemonStar" $@
+$(OUT)/param.sfo: Makefile.vita
+	@mkdir -p $(OUT)
+	$(VITASDK)/bin/vita-mksfoex -s TITLE_ID=$(TITLE_ID) -s APP_VER=01.05 -d ATTRIBUTE2=12 "DemonStar" $@
 
-$(OUT)/DemonStar.vpk: $(OUT)/eboot.bin $(OUT)/param.sfo
+$(OUT)/DemonStar.vpk: $(OUT)/eboot.bin $(OUT)/param.sfo $(SF2) $(addprefix games/,$(GAME_FILES))
 	$(VITASDK)/bin/vita-pack-vpk -s $(OUT)/param.sfo -b $(OUT)/eboot.bin \
 		-a vita/sce_sys/icon0.png=sce_sys/icon0.png \
 		-a vita/sce_sys/livearea/contents/bg.png=sce_sys/livearea/contents/bg.png \
 		-a vita/sce_sys/livearea/contents/startup.png=sce_sys/livearea/contents/startup.png \
 		-a vita/sce_sys/livearea/contents/template.xml=sce_sys/livearea/contents/template.xml \
+		$(foreach file,$(GAME_FILES),-a games/$(file)=DemonStar/$(file)) \
 		-a $(SF2)=GeneralUser-GS.sf2 \
 		-a vita/LICENSES.txt=LICENSES.txt \
 		$@

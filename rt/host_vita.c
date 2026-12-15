@@ -17,6 +17,7 @@
 int _newlib_heap_size_user = 210 * 1024 * 1024;
 unsigned int sceUserMainThreadStackSize = 8 * 1024 * 1024;
 
+#define GAME_ROOT "app0:DemonStar"
 #define DATA_ROOT "ux0:data/DemonStar"
 extern const char *g_game_id;
 extern const uint16_t font16x32[96][32];
@@ -40,7 +41,7 @@ void host_vlog(const char *fmt, va_list ap) {
 uint64_t host_ticks_us(void) { return sceKernelGetProcessTimeWide(); }
 uint32_t host_ticks_ms(void) { return (uint32_t)(sceKernelGetProcessTimeWide() / 1000); }
 void host_sleep_ms(uint32_t ms) { sceKernelDelayThread(ms ? ms * 1000 : 100); }
-const char *host_game_dir(void) { static char b[128]; snprintf(b, sizeof b, DATA_ROOT "/%s", g_game_id); return b; }
+const char *host_game_dir(void) { static char b[128]; snprintf(b, sizeof b, GAME_ROOT "/%s", g_game_id); return b; }
 const char *host_save_dir(void) { static char b[128]; snprintf(b, sizeof b, DATA_ROOT "/save/%s", g_game_id); return b; }
 const char *host_soundfont_path(void) { return "app0:GeneralUser-GS.sf2"; }
 void *host_alloc_guest(uint32_t size) { return malloc(size); }
@@ -234,8 +235,8 @@ void host_fatal(const char *msg) {
 static int file_exists(const char *p) { SceIoStat st; return sceIoGetstat(p, &st) >= 0; }
 static int game_installed(int g) {
     char p[160];
-    snprintf(p, sizeof p, DATA_ROOT "/%s/ds.exe", games[g].id);
-    if (!file_exists(p)) { snprintf(p, sizeof p, DATA_ROOT "/%s/DS.EXE", games[g].id); if (!file_exists(p)) return 0; }
+    snprintf(p, sizeof p, GAME_ROOT "/%s/ds.exe", games[g].id);
+    if (!file_exists(p)) { snprintf(p, sizeof p, GAME_ROOT "/%s/DS.EXE", games[g].id); if (!file_exists(p)) return 0; }
     return 1;
 }
 static void load_cfg(void) {
@@ -319,13 +320,13 @@ static int launcher(void) {
         if (!play_mode) {
             text(d, 50, y, "One Vita: single player (for 2 players, use two Vitas)", 0xff8080a0, 1);
         } else if (play_mode <= 2) {
-            text(d, 50, y, "Ad-hoc: Vitas side by side, Wi-Fi on (no flight mode). Player 2 presses START in the game to join in.", 0xff60e0ff, 1);
+            text(d, 50, y, "Ad-hoc: Vitas side by side, Wi-Fi on (no flight mode). DemonStar: P2 START. SM1: choose 2 Player Game.", 0xff60e0ff, 1);
         } else {
-            text(d, 50, y, "Same Wi-Fi: both Vitas connected to one router (Settings > Network). Player 2 presses START to join in.", 0xff60e0ff, 1);
+            text(d, 50, y, "Same Wi-Fi: both Vitas connected to one router (Settings > Network). DemonStar: P2 START. SM1: 2 Player Game.", 0xff60e0ff, 1);
         }
         y += 26;
-        text(d, 50, y, "Game data: " DATA_ROOT "/ds1/  and  " DATA_ROOT "/sm1/", 0xff80a0a0, 1); y += 20;
-        text(d, 50, y, "(copy your own ds.exe and *.glb files there)", 0xff80a0a0, 1);
+        text(d, 50, y, "Both games included. Reinstall v1.05 if game data is missing.", 0xff80a0a0, 1); y += 20;
+        text(d, 50, y, "Saves and settings stay in ux0:data/DemonStar/save/", 0xff80a0a0, 1);
         flip();
         sceDisplayWaitVblankStart();
     }
@@ -406,7 +407,7 @@ static void draw_lobby(void) {
     text(d, 40, 240, net_msg, 0xff40e0ff, 0);
     text(d, 40, 330, lobby_hosting ? "On the other Vita: start DemonStar, Play mode = join, then press Cross."
                                    : "On the other Vita: start DemonStar, Play mode = host, pick the game.", 0xffb0b0b0, 1);
-    text(d, 40, 352, "Both Vitas need the same game files in ux0:data/DemonStar.", 0xffb0b0b0, 1);
+    text(d, 40, 352, "Install DemonStar 1.05 on both Vitas. Use HOST and JOIN.", 0xffb0b0b0, 1);
     text(d, 40, 440, "Circle = cancel", 0xffc0c0c0, 0);
 }
 

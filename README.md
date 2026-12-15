@@ -8,9 +8,11 @@ Win32 runtime (kernel32 / user32 / gdi32 / DirectDraw / DirectSound / DirectInpu
 winmm MIDI / registry) is re-implemented on top of the Vita SDK. Both games ship in
 one VPK with a launcher.
 
-**No game code or data is in this repository.** You need your own copy of the games:
-the recompiler reads your `ds.exe` files, and the games load their `.glb` data from
-your copy at runtime.
+## [Download DemonStar 1.05](https://github.com/disp06/ps-vita-recomp-demonstar/releases/download/v1.05/DemonStar-1.05.vpk)
+
+The standalone VPK includes both games. Play solo or **connect two PS Vitas directly over ad hoc** without a router. Shared Wi-Fi is also supported. See the [changelog](CHANGELOG.md).
+
+The source tree excludes the PC games. To build the standalone package, provide all files listed in Makefile.vita with matching capitalization.
 
 ## Supported game files
 
@@ -26,11 +28,11 @@ Other versions will build but the generated code will not match the runtime chec
 Requirements: Python 3 with `pefile` and `capstone`, [VitaSDK](https://vitasdk.org),
 git. (For the Linux test build: gcc.)
 
-```sh
+```bash
 pip install pefile capstone
 # put your game files in place
-cp /path/to/DemonStar/PROGRAM/ds.exe /path/to/DemonStar/PROGRAM/*.glb games/ds1/
-cp /path/to/DemonStarSM1/ds.exe /path/to/DemonStarSM1/*.glb games/sm1/
+cp /path/to/DemonStar/PROGRAM/{ds.exe,Game.glb,Game2.glb} games/ds1/
+cp /path/to/DemonStarSM1/{ds.exe,Game.glb,game1.glb,GAME2.glb,Game3.glb,demon1.ifr,player1.bmp,player2.bmp} games/sm1/
 tools/fetch_soundfont.sh          # GeneralUser GS soundfont for MIDI music
 ./build.sh vita                   # -> vbuild/DemonStar.vpk
 ./build.sh linux                  # optional headless test build -> build/demonstar
@@ -38,11 +40,8 @@ tools/fetch_soundfont.sh          # GeneralUser GS soundfont for MIDI music
 
 ## Installing on the Vita
 
-1. Install `DemonStar.vpk` with VitaShell.
-2. Copy your game files to the Vita:
-   - `ux0:data/DemonStar/ds1/` — `ds.exe`, `Game.glb`, `Game2.glb`
-   - `ux0:data/DemonStar/sm1/` — `ds.exe`, `Game.glb`, `game1.glb`, `GAME2.glb`, `Game3.glb`, `demon1.ifr`, `player1.bmp`, `player2.bmp`
-3. Launch it and pick a game. The launcher also sets screen mode (Original 1:1 pixels like the PC window, 4:3, or stretched)
+1. Install `DemonStar-1.05.vpk` with VitaShell. It upgrades DMST00001 in place. Both games load from `app0:DemonStar/`. No data copy is needed.
+2. Launch it and pick a game. The launcher also sets screen mode (Original 1:1 pixels like the PC window, 4:3, or stretched)
    and DemonStar's difficulty, because DemonStar has no in-game options menu.
 
 Saves, high scores and settings go to `ux0:data/DemonStar/save/`; log at
@@ -65,9 +64,7 @@ High-score names are entered with the d-pad and fire, like the original.
 
 ## Two Vitas (ad-hoc or same Wi-Fi)
 
-Player 1 plays on one Vita, player 2 on another. Both Vitas need this VPK
-(v1.04 or later) and **the same game files** in `ux0:data/DemonStar` (the ds.exe files
-are compared; settings come from player 1's Vita).
+Player 1 plays on one Vita, player 2 on another. Install 1.05 on both systems and enable Wi-Fi. The host supplies the game settings.
 
 1. In the launcher set **Play** to *Two Vitas, ad-hoc: HOST* on player 1's Vita
    and *Two Vitas, ad-hoc: JOIN* on player 2's.

@@ -358,7 +358,7 @@ int np_join(launch_opts *opt, char *err, int errlen) {
         if (n <= 0) { snprintf(err, errlen, "Cancelled."); return -1; }
         np_hdr *h = (np_hdr *)buf;
         if (h->type == T_REJECT) {
-            snprintf(err, errlen, ((p_reject *)buf)->reason == 1 ? "You don't have the game player 1 picked (check ux0:data/DemonStar)." :
+            snprintf(err, errlen, ((p_reject *)buf)->reason == 1 ? "Game unavailable. Install DemonStar 1.05 on both Vitas." :
                                                                  "Your ds.exe differs from player 1's (both need the same game files).");
             return -1;
         }
